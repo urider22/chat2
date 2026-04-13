@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Запрос к n8n</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 700px; margin: 40px auto; padding: 20px; }
+    textarea, button { width: 100%; font-size: 16px; }
+    textarea { min-height: 120px; padding: 10px; }
+    button { margin-top: 10px; padding: 12px; cursor: pointer; }
+    #result { margin-top: 20px; padding: 15px; border: 1px solid #ccc; white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <h1>Форма запроса к n8n</h1>
+
+  <form id="form">
+    <textarea id="query" placeholder="Введите запрос..."></textarea>
+    <button type="submit">Отправить</button>
+  </form>
+
+  <div id="result">Ответ появится здесь...</div>
+
+  <script>
+    const form = document.getElementById('form');
+    const query = document.getElementById('query');
+    const result = document.getElementById('result');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      result.textContent = 'Отправка...';
+
+      try {
+        const res = await fetch('https://YOUR-N8N-DOMAIN/webhook/YOUR-WEBHOOK', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            message: query.value
+          })
+        });
+
+        const data = await res.json();
+        result.textContent = JSON.stringify(data, null, 2);
+      } catch (err) {
+        result.textContent = 'Ошибка: ' + err.message;
+      }
+    });
+  </script>
+</body>
+</html>
